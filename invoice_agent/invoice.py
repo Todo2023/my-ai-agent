@@ -370,7 +370,10 @@ def create_invoice_pdf(
     if data["remarks"]:
         pdf.set_x(15)
         pdf.set_font("IPAGothic", size=9)
-        pdf.cell(page_w, 6, f"備考　{data['remarks']}", new_x="LMARGIN", new_y="NEXT")
+        # 備考は長文になることがあるため、cellではなくmulti_cellで折り返す
+        # （cellは幅を超えた分が描画されずに消えるだけで、ページ内に収まって
+        # いるように見えてしまう。過去にここで文字が見切れた）
+        pdf.multi_cell(page_w, 6, f"備考　{data['remarks']}")
         pdf.ln(3)
 
     # 振込先・支払期日
