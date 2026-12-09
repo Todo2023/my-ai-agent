@@ -2,16 +2,16 @@
    ※ 静的サイトのためクライアント側判定です。ページのHTMLは
    ブラウザの開発者ツールから読めます。機密情報は載せないでください。 */
 (function () {
-  /* 鍵は2つある。どちらを使うかは、読み込む側の script タグで指定する。
-     指定が無ければLP用（既定）。ファイルを2つに分けないのは、
-     直す場所を1か所に保つため。 */
+  /* 鍵は1つだけ。公開前のLPを限定共有するためのもの。
+
+     以前はここに受講者向け（lesson）の鍵も置いていたが、
+     どのページからも読み込んでおらず、判定に使われていなかった。
+     受講者向けの資料は course.js が Worker に問い合わせて確かめる
+     （合言葉は KV の member:<合言葉>）。別物なので、紛らわしい設定は消した。 */
   var GATES = {
     site:   { hash: '642905494fc12dfadc1787f908d2783cced3b48a9c62261a432db88ce297ec32',
               key: 'todo-site-gate',
-              lead: '公開前のプレビューです。ご案内したパスワードを入力してください。' },
-    lesson: { hash: 'c9bbbcfc5d6cdca05ed5919b52c80b10cc02be12699ad395f06a59912da95389',
-              key: 'todo-lesson-gate',
-              lead: '受講者向けの資料です。お申し込み後にご案内したパスワードを入力してください。' }
+              lead: '公開前のプレビューです。ご案内したパスワードを入力してください。' }
   };
   var me = document.currentScript;
   var gateName = (me && me.getAttribute('data-gate')) || 'site';
