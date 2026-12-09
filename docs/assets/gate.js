@@ -9,7 +9,7 @@
     site:   { hash: '642905494fc12dfadc1787f908d2783cced3b48a9c62261a432db88ce297ec32',
               key: 'todo-site-gate',
               lead: '公開前のプレビューです。ご案内したパスワードを入力してください。' },
-    lesson: { hash: 'c575ae1ac5c17d980af35ace19cd3702e564331bc5d1f06ff55fb0851e5e8081',
+    lesson: { hash: 'c9bbbcfc5d6cdca05ed5919b52c80b10cc02be12699ad395f06a59912da95389',
               key: 'todo-lesson-gate',
               lead: '受講者向けの資料です。お申し込み後にご案内したパスワードを入力してください。' }
   };
