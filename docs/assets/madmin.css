@@ -1,0 +1,27 @@
+/* 受講者の登録（運営用）。
+   既存の運営画面（answer.css / ohadmin.css）と同じ見え方に寄せている。
+   ここでしか使わない部品だけを置く。 */
+
+.ma-sec{margin:34px 0 0;padding:22px;background:var(--bg-soft);border:1px solid var(--hairline);}
+.ma-sec h2{margin:0 0 6px;font-size:15px;}
+.ma-note{margin:0 0 18px;font-size:13px;color:var(--text-soft);line-height:1.9;}
+
+.ma-row{margin:0 0 16px;}
+.ma-row label{display:block;margin:0 0 6px;font-size:11px;letter-spacing:.14em;color:var(--text-soft);}
+.ma-row input,.ma-row select{font:inherit;font-size:14px;padding:10px 12px;width:100%;
+  box-sizing:border-box;border:1px solid var(--hairline-strong);background:#fff;}
+.ma-hint{margin:6px 0 0;font-size:12px;color:var(--text-soft);line-height:1.8;}
+
+/* 入れた合言葉が、実際にどの文字列で登録されるか。
+   大文字に変わることを、押す前に見せておく */
+.ma-asis{margin:6px 0 0;font-size:12.5px;color:var(--red-deep);min-height:1.2em;}
+
+.ma-go{margin:22px 0 0;display:flex;gap:12px;flex-wrap:wrap;align-items:center;}
+.ma-say{font-size:12.5px;color:var(--text-soft);}
+
+.ma-done{margin:22px 0 0;padding:18px;background:#fff;border:1px solid var(--hairline-strong);}
+.ma-done h3{margin:0 0 10px;font-size:14px;}
+.ma-done dl{margin:0;display:grid;grid-template-columns:auto 1fr;gap:6px 16px;font-size:13.5px;}
+.ma-done dt{color:var(--text-soft);}
+.ma-done dd{margin:0;}
+.ma-done code{font-size:13px;background:var(--bg-soft);padding:2px 6px;}

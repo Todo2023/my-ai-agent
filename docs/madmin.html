@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<!-- 運営用。検索には載せない。 -->
+<meta name="robots" content="noindex, nofollow">
+<title>受講者の登録｜運営用</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=BIZ+UDPMincho:wght@400;700&family=Noto+Serif+JP:wght@600;700&family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/base.css">
+<link rel="stylesheet" href="assets/lesson.css">
+<link rel="stylesheet" href="assets/answer.css">
+<link rel="stylesheet" href="assets/madmin.css">
+</head>
+<body>
+
+<nav class="nav">
+  <div class="nav-inner">
+    <a class="logo" href="lessons.html">合同会社To<em>do</em> — 運営用</a>
+    <span class="navlinks">
+      <a class="navlink" href="works.html">提出物 →</a>
+      <a class="navlink" href="answer.html">質問に答える →</a>
+      <a class="navlink" href="ohadmin.html">オフィスアワーの枠 →</a>
+    </span>
+  </div>
+</nav>
+
+<main class="wrap" id="main">
+  <div class="lesson-head">
+    <div class="kicker">Members</div>
+    <h1>受講者の登録</h1>
+    <p class="aim">受講者が資料を開くための合言葉を登録します。
+    <b>ここに登録した合言葉だけが、資料のページを開けます。</b>
+    同じ合言葉をもう一度登録すると、名前と開く範囲が上書きされます。</p>
+  </div>
+
+  <div id="gate" class="an-gate">
+    <p class="an-label">合鍵</p>
+    <form class="an-keyform">
+      <input type="password" id="key" autocomplete="off" placeholder="合鍵">
+      <button type="submit" class="deck-btn">開く</button>
+    </form>
+    <p class="an-say" id="gate-say" role="status">合鍵はこの画面に保存しません。閉じると消えます。</p>
+  </div>
+
+  <div id="body" hidden>
+    <section class="ma-sec">
+      <h2>合言葉を登録する</h2>
+      <p class="ma-note">受講者には、ここで決めた合言葉をお伝えします。
+      入力した文字は<b>すべて大文字に変換して登録されます</b>（受講者が小文字で入れても通ります）。</p>
+
+      <div class="ma-row">
+        <label for="code">合言葉</label>
+        <input type="text" id="code" autocomplete="off" autocapitalize="characters"
+               spellcheck="false" placeholder="shikouryoku-demo-2026">
+        <p class="ma-asis" id="asis"></p>
+      </div>
+
+      <div class="ma-row">
+        <label for="name">お名前（空でもかまいません）</label>
+        <input type="text" id="name" autocomplete="off" placeholder="山田">
+        <p class="ma-hint">質問や提出物に、この名前が付きます。</p>
+      </div>
+
+      <div class="ma-row">
+        <label for="through">開く範囲</label>
+        <select id="through">
+          <option value="99">ぜんぶ開く（13回すべて）</option>
+          <option value="1">デモと「はじめに」まで（商談用）</option>
+        </select>
+        <p class="ma-hint">商談用は、体験ツールと「はじめに」だけが開きます。本編の教材は渡りません。</p>
+      </div>
+
+      <div class="ma-row">
+        <label for="audience">どなた向けか</label>
+        <select id="audience">
+          <option value="student">受講者（学生）</option>
+          <option value="pro">社会人・法人</option>
+        </select>
+      </div>
+
+      <div class="ma-go">
+        <button type="button" class="deck-btn" id="save">登録する</button>
+        <span class="ma-say" id="say" role="status"></span>
+      </div>
+    </section>
+
+    <div id="done"></div>
+  </div>
+</main>
+
+<footer>合同会社Todo　思考力×AI統合講座　運営用</footer>
+
+<script src="assets/course.js"></script>
+<script>
+/* 受講者の合言葉を登録する画面。
+
+   ■ なぜこの画面を作ったか
+     合言葉の登録は Worker の POST /member しか入り口が無く、
+     これまではパソコンからコマンドを打つしかなかった。
+     受講者が増えるたびに必要になるので、スマホで終わる形にした。
+
+   ■ 上書きの前に必ず聞く
+     同じ合言葉で登録すると、名前と開く範囲が上書きされる。
+     取り消せないので、先に POST /me（書き込みではない）で
+     すでにあるかを調べ、あれば確認を出してから書く。
+
+   ■ 合鍵は保存しない
+     この画面の変数にだけ置く。閉じれば消える。 */
+(function () {
+  var esc = Course.esc;
+  var API = 'https://todo-demo-tool.todo-inc-2023-10-13.workers.dev';
+  var key = '';
+
+  var gate = document.getElementById('gate');
+  var gateSay = document.getElementById('gate-say');
+  var body = document.getElementById('body');
+  var say = document.getElementById('say');
+  var done = document.getElementById('done');
+  var codeIn = document.getElementById('code');
+  var asis = document.getElementById('asis');
+
+  /* Worker は受け取った合言葉を trim して大文字にしてから引く。
+     同じ変換をここでも見せて、打った文字と登録される文字の食い違いを無くす */
+  function asKey(v) { return String(v || '').trim().toUpperCase(); }
+
+  codeIn.addEventListener('input', function () {
+    var v = asKey(codeIn.value);
+    asis.textContent = v ? '登録される合言葉：' + v : '';
+  });
+
+  /* すでに使われている合言葉かを調べる。
+     /me は読むだけで、書き込みは起きない */
+  function exists(code) {
+    return fetch(API + '/me', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ code: code }),
+    }).then(function (r) {
+      return r.json().then(function (d) { return r.ok ? d : null; });
+    }).catch(function () { return null; });
+  }
+
+  function save(code) {
+    var payload = {
+      code: code,
+      name: document.getElementById('name').value.trim(),
+      paidThrough: Number(document.getElementById('through').value),
+      audience: document.getElementById('audience').value,
+    };
+    return fetch(API + '/member?key=' + encodeURIComponent(key), {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload),
+    }).then(function (r) {
+      return r.json().then(function (d) { return { ok: r.ok, d: d }; });
+    });
+  }
+
+  function show(d) {
+    done.innerHTML =
+      '<div class="ma-done"><h3>登録しました</h3><dl>'
+      + '<dt>合言葉</dt><dd><code>' + esc(d.code) + '</code></dd>'
+      + '<dt>お名前</dt><dd>' + (d.name ? esc(d.name) : '（なし）') + '</dd>'
+      + '<dt>開く範囲</dt><dd>' + (d.paidThrough >= 99 ? 'ぜんぶ' : d.paidThrough + ' まで') + '</dd>'
+      + '<dt>どなた向け</dt><dd>' + (d.audience === 'pro' ? '社会人・法人' : '受講者（学生）') + '</dd>'
+      + '</dl><p class="ma-hint">受講者の画面（<a href="lessons.html">資料の一覧</a>）で、'
+      + 'この合言葉を入れると開きます。</p></div>';
+  }
+
+  document.getElementById('save').addEventListener('click', function () {
+    var code = asKey(codeIn.value);
+    if (!code) { say.textContent = '合言葉を入れてください'; codeIn.focus(); return; }
+    say.textContent = '調べています…';
+    exists(code).then(function (who) {
+      if (who) {
+        var name = who.name ? '（' + who.name + ' さん）' : '';
+        if (!confirm('この合言葉はすでに使われています' + name + '。\n'
+                     + '名前と開く範囲を上書きします。よろしいですか。')) {
+          say.textContent = 'やめました';
+          return;
+        }
+      }
+      say.textContent = '登録しています…';
+      return save(code).then(function (res) {
+        if (!res.ok) { say.textContent = res.d.error || '登録できませんでした'; return; }
+        say.textContent = '';
+        show(res.d);
+      });
+    }).catch(function () { say.textContent = '通信できませんでした'; });
+  });
+
+  gate.querySelector('form').addEventListener('submit', function (e) {
+    e.preventDefault();
+    key = document.getElementById('key').value.trim();
+    if (!key) return;
+    /* 合鍵が正しいかは、登録を押したときに Worker が判定する。
+       ここで確かめようとすると、確かめるためだけの書き込みが要る */
+    gate.hidden = true;
+    body.hidden = false;
+    codeIn.focus();
+  });
+})();
+</script>
+
+</body>
+</html>
