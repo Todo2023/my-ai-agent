@@ -263,8 +263,6 @@ def create_invoice_pdf(
     ry = y0 - 2
     issuer_lines = [
         (ISSUER["name"], 10),
-        (f"{ISSUER['postal_code']} {ISSUER['address']}", 9),
-        (ISSUER["address2"], 9),
         (f"TEL：{ISSUER['tel']}", 9),
         (f"担当：{master['contact']}", 9),
         (f"登録番号：{ISSUER['registration_number']}", 9),
